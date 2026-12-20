@@ -1,0 +1,8 @@
+__pycache__/
+.DS_Store
+.settings.json
+.settings.tmp
+.env
+.env.*
+*.jsonl
+*.jsonl.zst

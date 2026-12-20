@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.png"><title>Docs | ai-token-usage</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/" aria-label="ai-token-usage home"><img src="/icon.png" alt="" width="32" height="32"></a>
+<nav aria-label="Dashboard pages"><a href="/">Dashboard</a><a href="/pricing">Pricing</a><a href="/docs" aria-current="page">Docs</a><a href="/settings">Settings</a></nav></header>
+<main class="docs">
+<h1>About ai-token-usage</h1>
+<p>ai-token-usage is a local dashboard for Codex token usage and estimated API costs. Start it with <code>python3 server.py</code> using Python 3.11 or newer, then open <a href="http://127.0.0.1:4387/">the dashboard</a>. Install <code>zstd</code> to read compressed logs.</p>
+<p>Use the overview to compare usage and estimated cost by day, week, or month. In Sessions, sort by last used, tokens, estimated cost, or recorded usage events. Drag the divider to resize the panels. Select a session to see individual usage events, compaction markers, and the conversation and tool-call breakdown.</p>
+<p>The server listens on <code>127.0.0.1</code>. It reads local logs that may contain session titles, workspace names, and prompts. Refresh preferences are stored in <code>.settings.json</code>.</p>
+<nav class="docs-nav" aria-label="On this page"><a href="#format">JSONL format</a><a href="#extraction">Extraction</a><a href="#tokens">Token types</a><a href="#events">Event types</a><a href="#cost">Cost estimates</a></nav>
+
+<section id="format">
+<h2>JSONL format</h2>
+<p>Codex saves each session as a rollout file with one JSON object per line. Most records have a <code>timestamp</code>, a <code>type</code>, and a <code>payload</code>. The server reads active logs from <code>~/.codex/sessions</code> and archived logs from <code>~/.codex/archived_sessions</code>, including files compressed with zstd. <code>CODEX_HOME</code> or <code>--codex-home</code> can point to a different directory.</p>
+<p>This abbreviated example uses invented data. Each line is a separate record.</p>
+<pre><code>{"type":"session_meta","payload":{"id":"example","cwd":"/projects/demo"}}
+{"type":"turn_context","payload":{"model":"gpt-6.2-sol","turn_id":"turn-1"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Summarize this project."}]}}
+{"timestamp":"2026-12-20T12:00:01Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":1536,"cached_input_tokens":1024,"cache_write_input_tokens":0,"output_tokens":120,"reasoning_output_tokens":40,"total_tokens":1656},"total_token_usage":{"input_tokens":1536,"cached_input_tokens":1024,"cache_write_input_tokens":0,"output_tokens":120,"reasoning_output_tokens":40,"total_tokens":1656}}}}</code></pre>
+</section>
+
+<section id="extraction">
+<h2>How we extract usage</h2>
+<ol>
+<li><strong>Read session and model metadata.</strong> <code>session_meta</code> supplies the session ID and starting folder. Saved titles come from <code>session_index.jsonl</code>. The fallback uses the first real prompt and skips injected instructions and environment metadata. <code>turn_context</code> supplies the model label used for chart grouping and pricing.</li>
+<li><strong>Count usage once.</strong> We read <code>event_msg</code> records whose payload type is <code>token_count</code>. For the first snapshot we use <code>last_token_usage</code>, since the cumulative total can already include history. After that we subtract the previous <code>total_token_usage</code> counters from the current ones. Repeated snapshots, counter decreases, and events without usage data are skipped.</li>
+<li><strong>Group by time or event.</strong> The overall chart buckets usage by local calendar date. Weekly buckets begin on Monday. The session chart can show every recorded usage event, or group those events by day, week, or month. An event is a unit of usage recorded by Codex. The logs do not provide a full trace of every API request.</li>
+<li><strong>Count conversation items separately.</strong> The message breakdown counts distinct <code>response_item</code> entries such as prompts, assistant messages, tool calls, and tool results. Calls are also grouped by tool name. These counts describe the session activity without counting each time an older message was sent again as context.</li>
+</ol>
+<p>The server checks for changed files every two seconds by default. You can adjust both the log scan and chart refresh intervals in <a href="/settings">Settings</a>. It waits for a complete line before reading a record from an active rollout.</p>
+</section>
+
+<section id="tokens">
+<h2>Token types</h2>
+<dl>
+<dt>Input</dt><dd>Ordinary input. We subtract cached input and cache-write tokens from the logged input total so they each get their own segment.</dd>
+<dt>Cache read</dt><dd><code>cached_input_tokens</code>, the input read from an existing prompt cache.</dd>
+<dt>Cache write</dt><dd><code>cache_write_input_tokens</code>, the input reported as written to the prompt cache. Local Codex logs have consistently reported zero in this field. See the <a href="https://github.com/openai/codex/issues/57545">Codex reporting issue</a> for a similar observation.</dd>
+<dt>Output</dt><dd>Logged <code>output_tokens</code> minus <code>reasoning_output_tokens</code>.</dd>
+<dt>Reasoning</dt><dd><code>reasoning_output_tokens</code>, a subset of output shown separately in the chart. It uses the same API rate as output.</dd>
+</dl>
+<p>In the example, the bar contains 512 ordinary input, 1,024 cache read, 80 output, and 40 reasoning tokens, for a total of 1,656.</p>
+</section>
+
+<section id="events">
+<h2>Event types</h2>
+<p>These labels are inferred from nearby records in the rollout. When Codex logs a response-level <code>token_usage_record</code>, the dashboard pairs it with the matching token-count change so tool results logged before the snapshot are attributed to the next response. They describe the context of a usage event and can be selected as the session chart’s breakdown.</p>
+<dl>
+<dt>User prompt</dt><dd>The next usage after a user message. The tooltip shows a preview of up to 200 characters of the prompt.</dd>
+<dt>Tool follow-up</dt><dd>The next usage after a tool result. The tooltip matches tool results to their calls using <code>call_id</code> and shows the matching tool names when available.</dd>
+<dt>Approval review</dt><dd>Usage recorded under <code>codex-auto-review</code>.</dd>
+<dt>After compaction</dt><dd>The next usage following a logged context compaction marker, if another event hasn’t supplied a more recent label. A dashed line marks the compaction itself when the rollout has a <code>compacted</code> or <code>context_compacted</code> record.</dd>
+<dt>Model continuation</dt><dd>Usage with no new prompt, tool result, or compaction marker since the last classified event.</dd>
+</dl>
+</section>
+
+<section id="cost">
+<h2>Cost estimates</h2>
+<p>We multiply the logged token counts by the applicable Standard API rates for the recorded model. Cache writes use the default 30-minute estimate. When a model has long-context pricing, the higher tier applies above 272,000 input tokens. The <a href="/pricing">Pricing page</a> lists the rates used for each model.</p>
+<p>Usage with no verified model rate still counts toward the token totals and is flagged as unpriced. The cost line shows estimated API-equivalent spend in USD. The cumulative checkbox changes it to a running total from the start of the selected date range.</p>
+</section>
+</main>
+</body>
+</html>

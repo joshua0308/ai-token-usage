@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.png"><title>Settings | ai-token-usage</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/settings.js"></script></head>
+<body>
+<header><a class="brand" href="/" aria-label="ai-token-usage home"><img src="/icon.png" alt="" width="32" height="32"></a>
+<nav aria-label="Dashboard pages"><a href="/">Dashboard</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/settings" aria-current="page">Settings</a></nav></header>
+<main class="settings">
+<h1>Settings</h1>
+<form id="settings-form">
+<fieldset id="refresh-settings" disabled>
+<legend>Refresh intervals</legend>
+<div class="setting-row"><div><label for="log-scan">Log scan</label><p id="log-help">How often the server checks Codex files for changes.</p></div>
+<div><input id="log-scan" name="log_scan_seconds" type="number" value="2" min="1" max="300" step="1" required aria-describedby="log-help"> seconds</div></div>
+<div class="setting-row"><div><label for="chart-refresh">Chart refresh</label><p id="chart-help">How often the browser checks for new chart data.</p></div>
+<div><input id="chart-refresh" name="chart_refresh_seconds" type="number" value="2" min="1" max="300" step="1" required aria-describedby="chart-help"> seconds</div></div>
+<button type="submit" class="settings-save">Save settings</button>
+</fieldset>
+<p id="settings-status" role="status">Loading settings…</p>
+</form>
+</main>
+</body>
+</html>

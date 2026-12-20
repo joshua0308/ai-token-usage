@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.png"><title>Model pricing | ai-token-usage</title><link rel="stylesheet" href="/style.css"><script defer src="/pricing.js"></script></head>
+<body>
+<header><a class="brand" href="/" aria-label="ai-token-usage home"><img src="/icon.png" alt="" width="32" height="32"></a>
+<nav aria-label="Dashboard pages"><a href="/">Dashboard</a><a href="/pricing" aria-current="page">Pricing</a><a href="/docs">Docs</a><a href="/settings">Settings</a></nav></header>
+<main>
+<h1>Model pricing</h1>
+<p class="notice">Standard API rates in USD per million tokens. Long-context rates apply above 272,000 input tokens where listed.</p>
+<div class="price-scroll"><table class="prices">
+<thead><tr><th scope="col"><button type="button">Model<span aria-hidden="true"></span></button></th><th scope="col"><button type="button">Input<span aria-hidden="true"></span></button></th><th scope="col"><button type="button">Cache read<span aria-hidden="true"></span></button></th><th scope="col"><button type="button">Cache write (30m)<span aria-hidden="true"></span></button></th><th scope="col"><button type="button">Output<span aria-hidden="true"></span></button></th></tr></thead>
+<tbody><!-- rates --></tbody></table></div>
+<p class="notice">Rates used by the dashboard. Cache writes are estimated at 1.25× the input rate. Output rates include reasoning tokens.</p>
+<p class="notice"><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> / <a href="https://developers.openai.com/api/docs/models">OpenAI model catalog</a></p>
+</main>
+</body></html>
