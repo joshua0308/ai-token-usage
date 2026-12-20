@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/icon.png"><title>Docs | ai-token-usage</title><link rel="stylesheet" href="/style.css"></head>
+<link rel="icon" href="/icon.png"><title>Docs | AI Token Usage</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header><a class="brand" href="/" aria-label="ai-token-usage home"><img src="/icon.png" alt="" width="32" height="32"></a>
+<header><a class="brand" href="/" aria-label="AI Token Usage home"><img src="/icon.png" alt="" width="32" height="32"></a>
 <nav aria-label="Dashboard pages"><a href="/">Dashboard</a><a href="/pricing">Pricing</a><a href="/docs" aria-current="page">Docs</a><a href="/settings">Settings</a></nav></header>
 <main class="docs">
-<h1>About ai-token-usage</h1>
-<p>ai-token-usage is a local dashboard for Codex token usage and estimated API costs. Start it with <code>python3 server.py</code> using Python 3.11 or newer, then open <a href="http://127.0.0.1:4387/">the dashboard</a>. Install <code>zstd</code> to read compressed logs.</p>
+<h1>About AI Token Usage</h1>
+<p>AI Token Usage is a local dashboard for Codex token usage and estimated API costs. Start it with <code>python3 server.py</code> using Python 3.11 or newer, then open <a href="http://127.0.0.1:4387/">the dashboard</a>. Install <code>zstd</code> to read compressed logs.</p>
 <p>Use the overview to compare usage and estimated cost by day, week, or month. In Sessions, sort by last used, tokens, estimated cost, or recorded usage events. Drag the divider to resize the panels. Select a session to see individual usage events, compaction markers, and the conversation and tool-call breakdown.</p>
 <p>The server listens on <code>127.0.0.1</code>. It reads local logs that may contain session titles, workspace names, and prompts. Refresh preferences are stored in <code>.settings.json</code>.</p>
 <nav class="docs-nav" aria-label="On this page"><a href="#format">JSONL format</a><a href="#extraction">Extraction</a><a href="#tokens">Token types</a><a href="#events">Event types</a><a href="#cost">Cost estimates</a></nav>
